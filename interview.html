@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe Fitness Interview</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:#0c1322;color:#e0e6ef;font-family:'DM Sans',system-ui,sans-serif}
+    ::selection{background:rgba(34,211,238,0.3)}
+    input:focus,textarea:focus{border-color:#22d3ee!important;outline:none}
+    ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#243044;border-radius:3px}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef}=React;
+
+const ROLES_EN={"Front Desk":["Do you have any front desk or customer service experience? If so, what did your duties include?","What would differentiate you as a Front Desk Attendant? What are your strengths?","What would you say are your weaknesses?","Do you speak any other languages?","What are your long-term goals or career plan?","Are you currently employed? If so, why are you looking to leave?","This is a full time position. What does your availability look like?","What POS operating systems have you worked with?","Are you familiar with using gym management software?","Do you have any experience using Club Systems?","How long is your commute to the gym?"],"Cafe Counter":["Do you have any cafe attendant or sales experience? If so, what did your duties include?","What differentiates you as a cafe attendant? What are your strengths?","What would you say are your weaknesses?","Do you speak any other languages?","What are your long-term goals or career plan?","Are you currently employed? If so, why are you looking to leave?","This is a full time position. What does your availability look like?","What POS operating systems have you worked with?","Do you have any experience using Square?","How long is your commute to the gym?"],"Grill Cook":["Do you have any cafe cook or chef experience? If so, what did your duties include?","What differentiates you as a cafe cook or chef? What are your strengths?","What would you say are your weaknesses?","Have you worked in a health-focused or fitness cafe before? What type of food did you prepare?","Did you handle inventory and ordering in your previous roles?","Are you familiar with basic food safety and sanitation practices? Do you have any experience with baking, such as muffins?","Do you speak any other languages?","What are your long-term goals or career plan?","Are you currently employed? If so, why are you looking to leave?","This is a full time position. What does your availability look like?","How long is your commute to the gym?"],"Housekeeping":["Do you have any housekeeping experience? If so, what did your duties include?","What differentiates you as a housekeeping professional? What are your strengths?","What would you say are your weaknesses?","What types of cleaning chemicals or equipment have you used before, for example mops, auto-scrubbers, or floor machines?","Do you speak any other languages?","What are your long-term goals or career plan?","Are you currently employed? If so, why are you looking to leave?","This is a full time position. What does your availability look like?","How long is your commute to the gym?"],"Porter":["Do you have any handyman or maintenance experience? If so, what did your duties include?","What differentiates you as a handyman or maintenance professional? What are your strengths?","What would you say are your weaknesses?","Do you have experience with general repairs, such as plumbing, electrical, carpentry, or painting?","What types of cleaning chemicals or equipment have you used before, such as mops, auto-scrubbers, or floor machines?","Do you speak any other languages?","What are your long-term goals or career plan?","Are you currently employed? If so, why are you looking to leave?","This is a full time position. What does your availability look like?","How long is your commute to the gym?"],"Overnight Porter":["Do you have any handyman or maintenance experience? If so, what did your duties include?","What differentiates you as a handyman or maintenance professional? What are your strengths?","What would you say are your weaknesses?","Do you have experience with general repairs, such as plumbing, electrical, carpentry, or painting?","What types of cleaning chemicals or equipment have you used before, such as mops, auto-scrubbers, or floor machines?","What interests you about working the overnight shift specifically?","Have you worked overnights before? What did you like or dislike about it?","How do you stay alert and productive during slow or late hours?","Do you speak any other languages?","What are your long-term goals or career plan?","Are you currently employed? If so, why are you looking to leave?","This is a full time position. What does your availability look like?","How long is your commute to the gym?"]};
+
+const ROLES_ES={"Front Desk":["Tiene experiencia en recepcion o servicio al cliente? Si es asi, cuales eran sus funciones?","Que lo diferenciaria como recepcionista? Cuales son sus fortalezas?","Cuales diria que son sus debilidades?","Habla otros idiomas?","Cuales son sus metas a largo plazo o plan de carrera?","Esta empleado actualmente? Si es asi, por que esta buscando irse?","Esta es una posicion de tiempo completo. Como es su disponibilidad?","Con que sistemas de punto de venta ha trabajado?","Esta familiarizado con el uso de software de administracion de gimnasios?","Tiene experiencia usando Club Systems?","Cuanto tiempo le toma llegar al gimnasio?"],"Cafe Counter":["Tiene experiencia como empleado de cafeteria o en ventas? Si es asi, cuales eran sus funciones?","Que lo diferencia como empleado de cafeteria? Cuales son sus fortalezas?","Cuales diria que son sus debilidades?","Habla otros idiomas?","Cuales son sus metas a largo plazo o plan de carrera?","Esta empleado actualmente? Si es asi, por que esta buscando irse?","Esta es una posicion de tiempo completo. Como es su disponibilidad?","Con que sistemas de punto de venta ha trabajado?","Tiene experiencia usando Square?","Cuanto tiempo le toma llegar al gimnasio?"],"Grill Cook":["Tiene experiencia como cocinero o chef de cafeteria? Si es asi, cuales eran sus funciones?","Que lo diferencia como cocinero o chef de cafeteria? Cuales son sus fortalezas?","Cuales diria que son sus debilidades?","Ha trabajado en una cafeteria enfocada en salud o fitness? Que tipo de comida preparaba?","Manejaba inventario y pedidos en sus puestos anteriores?","Esta familiarizado con practicas basicas de seguridad alimentaria y sanidad? Tiene experiencia en reposteria, como preparar muffins?","Habla otros idiomas?","Cuales son sus metas a largo plazo o plan de carrera?","Esta empleado actualmente? Si es asi, por que esta buscando irse?","Esta es una posicion de tiempo completo. Como es su disponibilidad?","Cuanto tiempo le toma llegar al gimnasio?"],"Housekeeping":["Tiene experiencia en limpieza o mantenimiento? Si es asi, cuales eran sus funciones?","Que lo diferencia como profesional de limpieza? Cuales son sus fortalezas?","Cuales diria que son sus debilidades?","Que tipos de productos quimicos o equipos de limpieza ha utilizado, por ejemplo trapeadores, auto-lavadoras o maquinas para pisos?","Habla otros idiomas?","Cuales son sus metas a largo plazo o plan de carrera?","Esta empleado actualmente? Si es asi, por que esta buscando irse?","Esta es una posicion de tiempo completo. Como es su disponibilidad?","Cuanto tiempo le toma llegar al gimnasio?"],"Porter":["Tiene experiencia como personal de mantenimiento? Si es asi, cuales eran sus funciones?","Que lo diferencia como profesional de mantenimiento? Cuales son sus fortalezas?","Cuales diria que son sus debilidades?","Tiene experiencia con reparaciones generales como plomeria, electricidad, carpinteria o pintura?","Que tipos de productos quimicos o equipos de limpieza ha utilizado, como trapeadores, auto-lavadoras o maquinas para pisos?","Habla otros idiomas?","Cuales son sus metas a largo plazo o plan de carrera?","Esta empleado actualmente? Si es asi, por que esta buscando irse?","Esta es una posicion de tiempo completo. Como es su disponibilidad?","Cuanto tiempo le toma llegar al gimnasio?"],"Overnight Porter":["Tiene experiencia como personal de mantenimiento? Si es asi, cuales eran sus funciones?","Que lo diferencia como profesional de mantenimiento? Cuales son sus fortalezas?","Cuales diria que son sus debilidades?","Tiene experiencia con reparaciones generales como plomeria, electricidad, carpinteria o pintura?","Que tipos de productos quimicos o equipos de limpieza ha utilizado, como trapeadores, auto-lavadoras o maquinas para pisos?","Que le interesa de trabajar en el turno nocturno especificamente?","Ha trabajado en turnos nocturnos antes? Que le gusto o no le gusto?","Como se mantiene alerta y productivo durante las horas lentas o de madrugada?","Habla otros idiomas?","Cuales son sus metas a largo plazo o plan de carrera?","Esta empleado actualmente? Si es asi, por que esta buscando irse?","Esta es una posicion de tiempo completo. Como es su disponibilidad?","Cuanto tiempo le toma llegar al gimnasio?"]};
+
+const TR_EN=["Thank you. Next question.","Great, moving on.","Understood. Here is the next one.","Appreciate that answer."];
+const TR_ES=["Gracias. Siguiente pregunta.","Muy bien, continuemos.","Entendido. Aqui va la siguiente.","Agradezco esa respuesta."];
+
+const LOCS=["Vibe BQE","Vibe GP","Vibe LIC"];
+const ALL_POS=["Front Desk","Cafe Counter","Grill Cook","Housekeeping","Porter","Overnight Porter"];
+const ROLE_LOCS={"Front Desk":LOCS,"Cafe Counter":LOCS,"Housekeeping":LOCS,"Porter":LOCS,"Grill Cook":["Vibe BQE","Vibe LIC"],"Overnight Porter":["Vibe BQE","Vibe LIC"]};
+const LOC_POS={"Vibe BQE":ALL_POS,"Vibe GP":["Front Desk","Cafe Counter","Housekeeping","Porter"],"Vibe LIC":ALL_POS};
+
+function spk(t){return t.replace(/Vibe GP/g,"Vibe Greenpoint")}
+
+const C={bg:"#0c1322",sf:"#141e30",ra:"#1b2740",bd:"#243044",tx:"#e0e6ef",mt:"#7a8ba0",cy:"#22d3ee",cyB:"rgba(34,211,238,0.1)",gn:"#34d399",gnB:"rgba(52,211,153,0.12)",yl:"#fbbf24",ylB:"rgba(251,191,36,0.12)",rd:"#f87171",rdB:"rgba(248,113,113,0.12)"};
+const sI={width:"100%",padding:"9px 12px",background:C.ra,border:"1px solid "+C.bd,borderRadius:8,color:C.tx,fontSize:14,fontFamily:"inherit",outline:"none",boxSizing:"border-box"};
+const sL={display:"block",fontSize:11,fontWeight:700,color:C.mt,marginBottom:5,textTransform:"uppercase",letterSpacing:1};
+const sB={padding:"10px 22px",borderRadius:8,border:"none",fontWeight:600,fontSize:14,cursor:"pointer",fontFamily:"inherit",display:"inline-flex",alignItems:"center",gap:8};
+const sC={background:C.sf,border:"1px solid "+C.bd,borderRadius:12,padding:20,marginBottom:20};
+const sP=(on)=>({padding:"7px 14px",borderRadius:8,border:"1.5px solid "+(on?C.cy:C.bd),background:on?C.cyB:C.ra,color:on?C.cy:C.tx,cursor:"pointer",fontFamily:"inherit",fontSize:13,fontWeight:500});
+const sK=(on)=>({...sP(on),display:"inline-flex",alignItems:"center",gap:6});
+
+function App(){
+  const[screen,setScreen]=useState("setup");
+  const[lang,setLang]=useState("en");
+  const[firstName,setFirstName]=useState("");
+  const[lastName,setLastName]=useState("");
+  const[location,setLocation]=useState("");
+  const[role,setRole]=useState("Front Desk");
+  const[qText,setQText]=useState(ROLES_EN["Front Desk"].join("\n"));
+  const[openLocs,setOpenLocs]=useState([]);
+  const[openPos,setOpenPos]=useState([]);
+  const[phase,setPhase]=useState("idle");
+  const[qi,setQi]=useState(0);
+  const[qs,setQs]=useState([]);
+  const[log,setLog]=useState([]);
+  const[live,setLive]=useState("");
+  const[info,setInfo]=useState("");
+  const[err,setErr]=useState("");
+  const[secs,setSecs]=useState(0);
+  const[saved,setSaved]=useState(false);
+  const[camActive,setCamActive]=useState(false);
+  const[videoUrl,setVideoUrl]=useState(null);
+
+  const qiR=useRef(0),qsR=useRef([]),logR=useRef([]),recR=useRef(null),timerR=useRef(null),t0R=useRef(0);
+  const scrollR=useRef(null),candR=useRef(""),roleR=useRef(""),locR=useRef(""),locsR=useRef([]),posR=useRef([]),langR=useRef("en");
+  const vidR=useRef(null),mrR=useRef(null),strR=useRef(null),chR=useRef([]);
+  const voicesR=useRef([]);
+
+  useEffect(()=>{qiR.current=qi},[qi]);
+  useEffect(()=>{qsR.current=qs},[qs]);
+  useEffect(()=>{logR.current=log},[log]);
+  useEffect(()=>{langR.current=lang},[lang]);
+  useEffect(()=>{if(scrollR.current)scrollR.current.scrollTop=scrollR.current.scrollHeight},[log,live]);
+  useEffect(()=>{if(camActive&&vidR.current&&strR.current)vidR.current.srcObject=strR.current},[camActive]);
+  useEffect(()=>{function lv(){voicesR.current=window.speechSynthesis.getVoices()}lv();window.speechSynthesis.onvoiceschanged=lv},[]);
+
+  const full=(firstName.trim()+" "+lastName.trim()).trim();
+  const isES=lang==="es";
+
+  function pickRole(r){setRole(r);setQText((isES?ROLES_ES:ROLES_EN)[r].join("\n"));if(location&&ROLE_LOCS[r]&&!ROLE_LOCS[r].includes(location))setLocation("");setOpenPos(p=>p.filter(x=>x!==r))}
+  function pickLang(l){setLang(l);setQText((l==="es"?ROLES_ES:ROLES_EN)[role].join("\n"))}
+
+  useEffect(()=>{if(screen==="interview"&&phase!=="idle"&&phase!=="done"){t0R.current=t0R.current||Date.now();timerR.current=setInterval(()=>setSecs(Math.floor((Date.now()-t0R.current)/1000)),1000)}return()=>clearInterval(timerR.current)},[screen,phase]);
+
+  const clk=(s)=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  function tgL(l){setOpenLocs(p=>p.includes(l)?p.filter(x=>x!==l):[...p,l])}
+  function tgP(p){setOpenPos(prev=>prev.includes(p)?prev.filter(x=>x!==p):[...prev,p])}
+
+  // Camera
+  async function camOn(){try{const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});strR.current=s;setCamActive(true);setTimeout(()=>{if(vidR.current)vidR.current.srcObject=s},100);chR.current=[];const m=new MediaRecorder(s,{mimeType:"video/webm"});m.ondataavailable=e=>{if(e.data.size>0)chR.current.push(e.data)};m.start(1000);mrR.current=m}catch(e){setCamActive(false)}}
+  function camOff(){if(mrR.current&&mrR.current.state!=="inactive"){mrR.current.stop();mrR.current.onstop=()=>{setVideoUrl(URL.createObjectURL(new Blob(chR.current,{type:"video/webm"})))}}if(strR.current){strR.current.getTracks().forEach(t=>t.stop());strR.current=null}setCamActive(false)}
+  function dlVid(){if(!videoUrl)return;const a=document.createElement("a");a.href=videoUrl;a.download=(candR.current||"candidate").replace(/\s+/g,"_")+"_"+(roleR.current||"interview").replace(/\s+/g,"_")+"_interview.webm";a.click()}
+
+  // TTS
+  function pickVoice(es){const v=voicesR.current.length?voicesR.current:window.speechSynthesis.getVoices();const t=es?"es":"en";const p=v.filter(x=>x.lang.startsWith(t));const h=p.find(x=>x.name.includes("Google")||x.name.includes("Natural")||x.name.includes("Samantha")||x.name.includes("Karen"));return h||p[0]||null}
+  async function say(text){setPhase("speaking");setInfo(isES?"Hablando...":"Speaking...");const s=spk(text);await new Promise(r=>{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=langR.current==="es"?"es-US":"en-US";const v=pickVoice(langR.current==="es");if(v)u.voice=v;u.rate=0.92;u.pitch=1.0;u.onend=r;u.onerror=r;window.speechSynthesis.speak(u)});setInfo("")}
+
+  // Mic
+  function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setErr("Speech recognition needs Chrome or Edge.");return}try{if(recR.current)recR.current.stop()}catch(e){}const r=new SR();r.continuous=true;r.interimResults=true;r.lang=langR.current==="es"?"es-US":"en-US";let f="";r.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)f+=e.results[i][0].transcript+" ";else t+=e.results[i][0].transcript}setLive(f+t)};r.onerror=e=>{if(e.error!=="aborted"&&e.error!=="no-speech")setErr("Mic: "+e.error)};recR.current=r;r.start();setPhase("listening");setLive("");setInfo(langR.current==="es"?"Escuchando... hable su respuesta":"Listening... speak your answer, then click Submit")}
+  function micOff(){try{recR.current&&recR.current.stop()}catch(e){}recR.current=null}
+
+  // Save to server
+  async function saveInterview(){
+    try{
+      await fetch("/api/interviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        first_name:firstName.trim(),last_name:lastName.trim(),role:roleR.current,location:locR.current,
+        lang:langR.current,open_locations:locsR.current,open_positions:posR.current,
+        transcript:logR.current,duration_secs:Math.floor((Date.now()-t0R.current)/1000)
+      })});
+      setSaved(true);
+    }catch(e){console.warn("Save failed:",e.message)}
+  }
+
+  // Flow
+  async function begin(){
+    const list=qText.split("\n").map(q=>q.trim()).filter(Boolean);
+    if(!list.length){setErr("Add at least one question.");return}
+    candR.current=full;roleR.current=role;locR.current=location;locsR.current=openLocs;posR.current=openPos;langR.current=lang;
+    setQs(list);qsR.current=list;setQi(0);qiR.current=0;setLog([]);setErr("");setSecs(0);setVideoUrl(null);setSaved(false);
+    t0R.current=Date.now();setScreen("interview");await camOn();
+    const hi=lang==="es"?"Hola"+(full?" "+full:"")+"! Bienvenido a la entrevista de primera ronda de Vibe Fitness"+(location?" "+location:"")+" para el puesto de "+role+". Le hare "+list.length+" preguntas. Tome su tiempo. Comencemos.":"Hello"+(full?" "+full:"")+"! Welcome to the Vibe Fitness"+(location?" "+location:"")+" first-round interview for the "+role+" role. I will ask you "+list.length+" questions. Take your time. Let us begin.";
+    setLog([{who:"agent",text:hi}]);await say(hi);
+    setLog(p=>[...p,{who:"agent",text:list[0]}]);await say(list[0]);mic();
+  }
+
+  async function submit(){
+    micOff();const ans=live.trim();
+    if(!ans){setErr(langR.current==="es"?"No se escucho respuesta.":"No answer heard.");mic();return}
+    setErr("");setLog(p=>[...p,{who:"user",text:ans}]);setLive("");
+    const next=qiR.current+1;const allQ=qsR.current;const tr=langR.current==="es"?TR_ES:TR_EN;
+    if(next<allQ.length){setLog(p=>[...p,{who:"agent",text:tr[next%tr.length]}]);await say(tr[next%tr.length]);setQi(next);qiR.current=next;setLog(p=>[...p,{who:"agent",text:allQ[next]}]);await say(allQ[next]);mic()}
+    else{const bye=langR.current==="es"?"Gracias"+(candR.current?" "+candR.current:"")+" por su tiempo. Eso concluye nuestra entrevista. Revisaremos sus respuestas y nos pondremos en contacto. Que tenga un excelente dia!":"Thank you"+(candR.current?" "+candR.current:"")+" for your time. That wraps up our interview. We will review your answers and be in touch. Have a great day!";setLog(p=>[...p,{who:"agent",text:bye}]);await say(bye);camOff();setPhase("done");clearInterval(timerR.current);saveInterview()}
+  }
+
+  async function skip(){micOff();setLog(p=>[...p,{who:"user",text:live.trim()||"(Skipped)"}]);setLive("");setErr("");const next=qiR.current+1;const allQ=qsR.current;if(next<allQ.length){setQi(next);qiR.current=next;setLog(p=>[...p,{who:"agent",text:allQ[next]}]);await say(allQ[next]);mic()}else{camOff();setPhase("done");clearInterval(timerR.current);saveInterview()}}
+
+  // ── SETUP ──
+  if(screen==="setup"){
+    return React.createElement("div",{style:{minHeight:"100vh",background:C.bg,color:C.tx,fontFamily:"'DM Sans',system-ui,sans-serif"}},
+      React.createElement("div",{style:{borderBottom:"1px solid "+C.bd,padding:"16px 24px",display:"flex",alignItems:"center",gap:12}},
+        React.createElement("div",{style:{width:32,height:32,borderRadius:8,background:C.cy,display:"flex",alignItems:"center",justifyContent:"center",color:C.bg,fontWeight:800,fontSize:14}},"VF"),
+        React.createElement("div",null,React.createElement("div",{style:{fontSize:17,fontWeight:700}},isES?"Entrevista Vibe Fitness":"Vibe Fitness Interview"),React.createElement("div",{style:{fontSize:11,color:C.mt}},isES?"Seleccion de primera ronda":"First-round screening"))
+      ),
+      React.createElement("div",{style:{maxWidth:720,margin:"0 auto",padding:"24px 16px"}},
+        err&&React.createElement("div",{style:{padding:"10px 14px",background:C.rdB,borderRadius:8,color:C.rd,fontSize:13,marginBottom:16}},err),
+
+        // Language
+        React.createElement("div",{style:{...sC,display:"flex",alignItems:"center",gap:16,padding:"14px 20px"}},
+          React.createElement("div",{style:{fontSize:13,fontWeight:600,color:C.mt}},isES?"Idioma":"Language"),
+          React.createElement("div",{style:{display:"flex",gap:8}},
+            React.createElement("button",{style:sP(lang==="en"),onClick:()=>pickLang("en")},"English"),
+            React.createElement("button",{style:sP(lang==="es"),onClick:()=>pickLang("es")},"Espanol"))
+        ),
+
+        // Candidate
+        React.createElement("div",{style:sC},
+          React.createElement("div",{style:{fontSize:14,fontWeight:700,marginBottom:14}},isES?"1. Su Informacion":"1. Your Info"),
+          React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:12}},
+            React.createElement("div",null,React.createElement("div",{style:sL},isES?"Nombre":"First Name"),React.createElement("input",{value:firstName,onChange:e=>setFirstName(e.target.value),style:sI})),
+            React.createElement("div",null,React.createElement("div",{style:sL},isES?"Apellido":"Last Name"),React.createElement("input",{value:lastName,onChange:e=>setLastName(e.target.value),style:sI}))
+          ),
+          React.createElement("div",null,
+            React.createElement("div",{style:sL},isES?"Ubicacion":"Location"),
+            React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},(ROLE_LOCS[role]||LOCS).map(l=>React.createElement("button",{key:l,style:sP(location===l),onClick:()=>setLocation(l)},l))),
+            ROLE_LOCS[role]&&ROLE_LOCS[role].length<3&&React.createElement("div",{style:{fontSize:11,color:C.yl,marginTop:6}},role+(isES?" solo disponible en ":" only at ")+ROLE_LOCS[role].join(" & "))
+          )
+        ),
+
+        // Role
+        React.createElement("div",{style:sC},
+          React.createElement("div",{style:{fontSize:14,fontWeight:700,marginBottom:14}},isES?"2. Puesto":"2. Position"),
+          React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}},Object.keys(ROLES_EN).map(r=>React.createElement("button",{key:r,style:sP(role===r),onClick:()=>pickRole(r)},r)))
+        ),
+
+        // Availability
+        React.createElement("div",{style:sC},
+          React.createElement("div",{style:{fontSize:14,fontWeight:700,marginBottom:14}},isES?"3. Disponibilidad":"3. Availability"),
+          React.createElement("div",{style:{marginBottom:16}},
+            React.createElement("div",{style:sL},isES?"Ubicaciones donde puede trabajar":"Locations you can work at"),
+            React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},LOCS.map(l=>React.createElement("button",{key:l,style:sK(openLocs.includes(l)),onClick:()=>tgL(l)},React.createElement("span",{style:{width:16,height:16,borderRadius:4,border:"1.5px solid "+(openLocs.includes(l)?C.cy:C.bd),background:openLocs.includes(l)?C.cy:"transparent",display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:11,color:C.bg,fontWeight:800}},openLocs.includes(l)?"\u2713":""),l)))
+          ),
+          React.createElement("div",null,
+            React.createElement("div",{style:sL},isES?"Abierto a otros puestos?":"Open to other positions?"),
+            React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},(location?(LOC_POS[location]||ALL_POS):ALL_POS).filter(p=>p!==role).map(p=>React.createElement("button",{key:p,style:sK(openPos.includes(p)),onClick:()=>tgP(p)},React.createElement("span",{style:{width:16,height:16,borderRadius:4,border:"1.5px solid "+(openPos.includes(p)?C.cy:C.bd),background:openPos.includes(p)?C.cy:"transparent",display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:11,color:C.bg,fontWeight:800}},openPos.includes(p)?"\u2713":""),p)))
+          )
+        ),
+
+        React.createElement("div",{style:{display:"flex",justifyContent:"flex-end"}},
+          React.createElement("button",{onClick:begin,disabled:!firstName.trim()||!lastName.trim()||!location,style:{...sB,background:C.cy,color:C.bg,padding:"14px 32px",fontSize:16,opacity:(firstName.trim()&&lastName.trim()&&location)?1:0.4}},isES?"Iniciar Entrevista":"Start Interview")
+        )
+      )
+    );
+  }
+
+  // ── INTERVIEW ──
+  if(screen==="interview"){
+    const pct=qs.length?((qi+(phase==="done"?1:0))/qs.length)*100:0;
+    return React.createElement("div",{style:{minHeight:"100vh",background:C.bg,color:C.tx,fontFamily:"'DM Sans',system-ui,sans-serif",display:"flex",flexDirection:"column"}},
+      React.createElement("div",{style:{borderBottom:"1px solid "+C.bd,padding:"12px 20px",display:"flex",justifyContent:"space-between",alignItems:"center"}},
+        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
+          React.createElement("div",{style:{width:10,height:10,borderRadius:"50%",background:phase==="done"?C.gn:C.rd}}),
+          React.createElement("span",{style:{fontWeight:600,fontSize:14}},phase==="done"?(isES?"Completa":"Complete"):(isES?"En Progreso":"In Progress")),
+          React.createElement("span",{style:{padding:"3px 10px",borderRadius:6,background:C.cyB,color:C.cy,fontSize:12,fontWeight:600}},role)
+        ),
+        React.createElement("div",{style:{display:"flex",gap:12,alignItems:"center"}},
+          React.createElement("span",{style:{fontFamily:"monospace",fontSize:13,color:C.mt}},clk(secs)),
+          React.createElement("span",{style:{fontFamily:"monospace",fontSize:12,color:C.mt}},"Q"+Math.min(qi+1,qs.length)+"/"+qs.length))
+      ),
+      React.createElement("div",{style:{height:3,background:C.ra}},React.createElement("div",{style:{height:"100%",width:pct+"%",background:C.cy,transition:"width 0.4s"}})),
+      camActive&&React.createElement("div",{style:{position:"fixed",bottom:70,right:20,zIndex:10,borderRadius:12,overflow:"hidden",border:"2px solid "+C.cy,boxShadow:"0 4px 24px rgba(0,0,0,0.5)"}},
+        React.createElement("video",{ref:vidR,autoPlay:true,muted:true,playsInline:true,style:{width:180,height:135,objectFit:"cover",display:"block",background:"#000"}}),
+        React.createElement("div",{style:{position:"absolute",top:6,left:8,padding:"2px 8px",borderRadius:4,background:C.rdB,color:C.rd,fontSize:10,fontWeight:700,display:"flex",alignItems:"center",gap:4}},React.createElement("div",{style:{width:6,height:6,borderRadius:"50%",background:C.rd}}),"REC")
+      ),
+      React.createElement("div",{ref:scrollR,style:{flex:1,overflowY:"auto",padding:"16px",maxWidth:680,margin:"0 auto",width:"100%"}},
+        err&&React.createElement("div",{style:{padding:"8px 12px",background:C.ylB,borderRadius:8,color:C.yl,fontSize:12,marginBottom:12}},err),
+        log.map((m,i)=>React.createElement("div",{key:i,style:{display:"flex",gap:10,marginBottom:12,flexDirection:m.who==="user"?"row-reverse":"row"}},
+          React.createElement("div",{style:{width:28,height:28,borderRadius:"50%",background:m.who==="agent"?C.cyB:C.ra,border:"1.5px solid "+(m.who==="agent"?C.cy:C.bd),display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:m.who==="agent"?C.cy:C.mt,flexShrink:0}},m.who==="agent"?"VF":"C"),
+          React.createElement("div",{style:{maxWidth:"75%",padding:"10px 14px",borderRadius:12,background:m.who==="agent"?C.ra:C.cyB,fontSize:14,lineHeight:1.6}},m.text)
+        )),
+        phase==="listening"&&live&&React.createElement("div",{style:{display:"flex",gap:10,marginBottom:12,flexDirection:"row-reverse"}},
+          React.createElement("div",{style:{width:28,height:28,borderRadius:"50%",background:C.ra,border:"1.5px dashed "+C.bd,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,color:C.mt,flexShrink:0}},"C"),
+          React.createElement("div",{style:{maxWidth:"75%",padding:"10px 14px",borderRadius:12,background:C.ra,border:"1px dashed "+C.bd,fontSize:14,lineHeight:1.6,color:C.mt,fontStyle:"italic"}},live))
+      ),
+      React.createElement("div",{style:{borderTop:"1px solid "+C.bd,padding:"12px 20px"}},
+        React.createElement("div",{style:{maxWidth:680,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center"}},
+          React.createElement("span",{style:{fontSize:13,color:C.mt}},info),
+          React.createElement("div",{style:{display:"flex",gap:8}},
+            phase==="listening"&&React.createElement(React.Fragment,null,
+              React.createElement("button",{onClick:skip,style:{...sB,background:C.ra,color:C.tx}},isES?"Saltar":"Skip"),
+              React.createElement("button",{onClick:submit,style:{...sB,background:C.cy,color:C.bg}},isES?"Enviar":"Submit Answer")),
+            phase==="speaking"&&React.createElement("span",{style:{padding:"6px 14px",borderRadius:6,background:C.cyB,color:C.cy,fontSize:13,fontWeight:600}},isES?"Hablando...":"Speaking..."),
+            phase==="done"&&React.createElement("div",{style:{display:"flex",flexDirection:"column",alignItems:"center",gap:12,width:"100%",padding:"20px 0"}},
+              React.createElement("div",{style:{fontSize:18,fontWeight:700,color:C.gn}},isES?"Entrevista completada!":"Interview Complete!"),
+              React.createElement("div",{style:{fontSize:14,color:C.mt,textAlign:"center"}},saved?(isES?"Sus respuestas han sido guardadas. Nos pondremos en contacto pronto.":"Your responses have been saved. We will be in touch soon!"):(isES?"Guardando...":"Saving...")),
+              videoUrl&&React.createElement("button",{onClick:dlVid,style:{...sB,background:C.ra,color:C.gn,marginTop:8}},isES?"Descargar Video":"Download Video"))
+          ))
+        )
+      )
+    );
+  }
+  return null;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>

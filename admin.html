@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Vibe Fitness - Interview Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:#0c1322;color:#e0e6ef;font-family:'DM Sans',system-ui,sans-serif}
+    ::selection{background:rgba(34,211,238,0.3)}
+    input:focus,textarea:focus,select:focus{border-color:#22d3ee!important;outline:none}
+    ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#243044;border-radius:3px}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef}=React;
+
+const C={bg:"#0c1322",sf:"#141e30",ra:"#1b2740",bd:"#243044",tx:"#e0e6ef",mt:"#7a8ba0",cy:"#22d3ee",cyB:"rgba(34,211,238,0.1)",gn:"#34d399",gnB:"rgba(52,211,153,0.12)",yl:"#fbbf24",ylB:"rgba(251,191,36,0.12)",rd:"#f87171",rdB:"rgba(248,113,113,0.12)"};
+const sI={width:"100%",padding:"9px 12px",background:C.ra,border:"1px solid "+C.bd,borderRadius:8,color:C.tx,fontSize:14,fontFamily:"inherit",outline:"none",boxSizing:"border-box"};
+const sB={padding:"8px 16px",borderRadius:8,border:"none",fontWeight:600,fontSize:13,cursor:"pointer",fontFamily:"inherit",display:"inline-flex",alignItems:"center",gap:6};
+
+const STATUS_COLORS={new:{bg:C.cyB,fg:C.cy},reviewed:{bg:C.ylB,fg:C.yl},pass:{bg:C.gnB,fg:C.gn},fail:{bg:C.rdB,fg:C.rd},maybe:{bg:C.ylB,fg:C.yl}};
+
+function App(){
+  const[authed,setAuthed]=useState(false);
+  const[pass,setPass]=useState("");
+  const[passErr,setPassErr]=useState("");
+  const passRef=useRef("");
+
+  const[interviews,setInterviews]=useState([]);
+  const[loading,setLoading]=useState(false);
+  const[selected,setSelected]=useState(null);
+  const[detail,setDetail]=useState(null);
+  const[filterRole,setFilterRole]=useState("");
+  const[filterLoc,setFilterLoc]=useState("");
+  const[filterStatus,setFilterStatus]=useState("");
+  const[search,setSearch]=useState("");
+
+  async function login(){
+    passRef.current=pass;
+    try{
+      const r=await fetch("/api/interviews",{headers:{"x-admin-pass":pass}});
+      if(!r.ok){setPassErr("Wrong password");return}
+      const d=await r.json();
+      setInterviews(d);setAuthed(true);setPassErr("");
+    }catch(e){setPassErr("Connection error")}
+  }
+
+  async function loadAll(){
+    setLoading(true);
+    try{const r=await fetch("/api/interviews",{headers:{"x-admin-pass":passRef.current}});const d=await r.json();setInterviews(d)}catch(e){}
+    setLoading(false);
+  }
+
+  async function loadDetail(id){
+    try{const r=await fetch("/api/interviews/"+id,{headers:{"x-admin-pass":passRef.current}});const d=await r.json();setDetail(d);setSelected(id)}catch(e){}
+  }
+
+  async function updateStatus(id,status){
+    await fetch("/api/interviews/"+id,{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-pass":passRef.current},body:JSON.stringify({status})});
+    loadAll();if(detail&&detail.id===id)setDetail({...detail,status});
+  }
+
+  async function updateNotes(id,notes){
+    await fetch("/api/interviews/"+id,{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-pass":passRef.current},body:JSON.stringify({notes})});
+  }
+
+  async function deleteInterview(id){
+    if(!confirm("Delete this interview permanently?"))return;
+    await fetch("/api/interviews/"+id,{method:"DELETE",headers:{"x-admin-pass":passRef.current}});
+    setSelected(null);setDetail(null);loadAll();
+  }
+
+  function fmtDate(d){return new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}
+  function fmtDur(s){return Math.floor(s/60)+"m "+s%60+"s"}
+
+  const filtered=interviews.filter(iv=>{
+    if(filterRole&&iv.role!==filterRole)return false;
+    if(filterLoc&&iv.location!==filterLoc)return false;
+    if(filterStatus&&iv.status!==filterStatus)return false;
+    if(search){const s=search.toLowerCase();if(!(iv.first_name+iv.last_name).toLowerCase().includes(s))return false}
+    return true;
+  });
+
+  const roles=[...new Set(interviews.map(i=>i.role))];
+  const locs=[...new Set(interviews.map(i=>i.location))];
+
+  // ── Login ──
+  if(!authed){
+    return React.createElement("div",{style:{minHeight:"100vh",background:C.bg,color:C.tx,fontFamily:"'DM Sans',system-ui,sans-serif",display:"flex",alignItems:"center",justifyContent:"center"}},
+      React.createElement("div",{style:{background:C.sf,border:"1px solid "+C.bd,borderRadius:16,padding:40,width:360,textAlign:"center"}},
+        React.createElement("div",{style:{width:48,height:48,borderRadius:12,background:C.cy,display:"inline-flex",alignItems:"center",justifyContent:"center",color:C.bg,fontWeight:800,fontSize:18,marginBottom:16}},"VF"),
+        React.createElement("div",{style:{fontSize:20,fontWeight:700,marginBottom:4}},"Interview Dashboard"),
+        React.createElement("div",{style:{fontSize:13,color:C.mt,marginBottom:24}},"Admin access required"),
+        React.createElement("input",{type:"password",value:pass,onChange:e=>setPass(e.target.value),onKeyDown:e=>{if(e.key==="Enter")login()},placeholder:"Enter password",style:{...sI,textAlign:"center",marginBottom:12}}),
+        passErr&&React.createElement("div",{style:{color:C.rd,fontSize:13,marginBottom:12}},passErr),
+        React.createElement("button",{onClick:login,style:{...sB,background:C.cy,color:C.bg,width:"100%",justifyContent:"center",padding:"12px",fontSize:15}},"Log In")
+      )
+    );
+  }
+
+  // ── Detail view ──
+  if(selected&&detail){
+    let transcript=[];
+    try{transcript=JSON.parse(detail.transcript)}catch(e){}
+    let openLocs=[];try{openLocs=JSON.parse(detail.open_locations)}catch(e){}
+    let openPos=[];try{openPos=JSON.parse(detail.open_positions)}catch(e){}
+    const sc=STATUS_COLORS[detail.status]||STATUS_COLORS.new;
+
+    return React.createElement("div",{style:{minHeight:"100vh",background:C.bg,color:C.tx,fontFamily:"'DM Sans',system-ui,sans-serif"}},
+      // Header
+      React.createElement("div",{style:{borderBottom:"1px solid "+C.bd,padding:"14px 24px",display:"flex",justifyContent:"space-between",alignItems:"center"}},
+        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12}},
+          React.createElement("button",{onClick:()=>{setSelected(null);setDetail(null)},style:{...sB,background:C.ra,color:C.tx}},"< Back"),
+          React.createElement("div",null,
+            React.createElement("div",{style:{fontSize:17,fontWeight:700}},detail.first_name+" "+detail.last_name),
+            React.createElement("div",{style:{fontSize:12,color:C.mt}},detail.role+" - "+detail.location+" - "+fmtDate(detail.created_at))
+          )
+        ),
+        React.createElement("div",{style:{display:"flex",gap:8}},
+          ["new","reviewed","pass","maybe","fail"].map(s=>{
+            const c=STATUS_COLORS[s];
+            return React.createElement("button",{key:s,onClick:()=>updateStatus(detail.id,s),style:{...sB,background:detail.status===s?c.bg:"transparent",color:detail.status===s?c.fg:C.mt,border:"1.5px solid "+(detail.status===s?c.fg:C.bd),textTransform:"capitalize"}},s)
+          })
+        )
+      ),
+
+      React.createElement("div",{style:{maxWidth:800,margin:"0 auto",padding:"24px 16px"}},
+        // Meta
+        React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:12,marginBottom:20}},
+          [{l:"Role",v:detail.role},{l:"Location",v:detail.location},{l:"Duration",v:fmtDur(detail.duration_secs)},{l:"Language",v:detail.lang==="es"?"Spanish":"English"}].map((m,i)=>
+            React.createElement("div",{key:i,style:{background:C.sf,border:"1px solid "+C.bd,borderRadius:10,padding:"12px 16px"}},
+              React.createElement("div",{style:{fontSize:10,color:C.mt,textTransform:"uppercase",letterSpacing:1,marginBottom:4}},m.l),
+              React.createElement("div",{style:{fontSize:15,fontWeight:600}},m.v))
+          )
+        ),
+
+        // Preferences
+        (openLocs.length>0||openPos.length>0)&&React.createElement("div",{style:{background:C.sf,border:"1px solid "+C.bd,borderRadius:12,padding:16,marginBottom:20}},
+          React.createElement("div",{style:{fontSize:11,color:C.mt,textTransform:"uppercase",letterSpacing:1,marginBottom:8}},"Candidate Preferences"),
+          openLocs.length>0&&React.createElement("div",{style:{fontSize:13,marginBottom:6}},
+            React.createElement("span",{style:{color:C.mt}},"Open to locations: "),
+            openLocs.map((l,i)=>React.createElement("span",{key:i,style:{padding:"2px 8px",borderRadius:4,background:C.cyB,color:C.cy,fontSize:12,marginRight:6}},l))
+          ),
+          openPos.length>0&&React.createElement("div",{style:{fontSize:13}},
+            React.createElement("span",{style:{color:C.mt}},"Open to positions: "),
+            openPos.map((p,i)=>React.createElement("span",{key:i,style:{padding:"2px 8px",borderRadius:4,background:C.gnB,color:C.gn,fontSize:12,marginRight:6}},p))
+          )
+        ),
+
+        // Notes
+        React.createElement("div",{style:{background:C.sf,border:"1px solid "+C.bd,borderRadius:12,padding:16,marginBottom:20}},
+          React.createElement("div",{style:{fontSize:11,color:C.mt,textTransform:"uppercase",letterSpacing:1,marginBottom:8}},"Notes"),
+          React.createElement("textarea",{defaultValue:detail.notes||"",onBlur:e=>updateNotes(detail.id,e.target.value),rows:3,placeholder:"Add your notes about this candidate...",style:{...sI,resize:"vertical",lineHeight:1.5}})
+        ),
+
+        // Transcript
+        React.createElement("div",{style:{background:C.sf,border:"1px solid "+C.bd,borderRadius:12,padding:16}},
+          React.createElement("div",{style:{fontSize:11,color:C.mt,textTransform:"uppercase",letterSpacing:1,marginBottom:12}},"Full Transcript"),
+          transcript.map((m,i)=>
+            React.createElement("div",{key:i,style:{marginBottom:12,paddingBottom:12,borderBottom:i<transcript.length-1?"1px solid "+C.bd+"40":"none"}},
+              React.createElement("div",{style:{fontSize:11,fontFamily:"monospace",color:m.who==="agent"?C.cy:C.mt,textTransform:"uppercase",marginBottom:4}},m.who==="agent"?"Interviewer":"Candidate"),
+              React.createElement("div",{style:{fontSize:14,lineHeight:1.6}},m.text)
+            )
+          )
+        ),
+
+        // Delete
+        React.createElement("div",{style:{marginTop:20,display:"flex",justifyContent:"flex-end"}},
+          React.createElement("button",{onClick:()=>deleteInterview(detail.id),style:{...sB,background:C.rdB,color:C.rd}},"Delete Interview")
+        )
+      )
+    );
+  }
+
+  // ── List view ──
+  return React.createElement("div",{style:{minHeight:"100vh",background:C.bg,color:C.tx,fontFamily:"'DM Sans',system-ui,sans-serif"}},
+    // Header
+    React.createElement("div",{style:{borderBottom:"1px solid "+C.bd,padding:"16px 24px",display:"flex",justifyContent:"space-between",alignItems:"center"}},
+      React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12}},
+        React.createElement("div",{style:{width:32,height:32,borderRadius:8,background:C.cy,display:"flex",alignItems:"center",justifyContent:"center",color:C.bg,fontWeight:800,fontSize:14}},"VF"),
+        React.createElement("div",null,
+          React.createElement("div",{style:{fontSize:17,fontWeight:700}},"Interview Dashboard"),
+          React.createElement("div",{style:{fontSize:11,color:C.mt}},interviews.length+" total interviews"))
+      ),
+      React.createElement("button",{onClick:loadAll,style:{...sB,background:C.ra,color:C.tx}},loading?"Loading...":"Refresh")
+    ),
+
+    React.createElement("div",{style:{maxWidth:1000,margin:"0 auto",padding:"20px 16px"}},
+      // Filters
+      React.createElement("div",{style:{display:"flex",gap:10,marginBottom:20,flexWrap:"wrap",alignItems:"center"}},
+        React.createElement("input",{value:search,onChange:e=>setSearch(e.target.value),placeholder:"Search by name...",style:{...sI,width:200}}),
+        React.createElement("select",{value:filterRole,onChange:e=>setFilterRole(e.target.value),style:{...sI,width:160}},
+          React.createElement("option",{value:""},"All Roles"),roles.map(r=>React.createElement("option",{key:r,value:r},r))),
+        React.createElement("select",{value:filterLoc,onChange:e=>setFilterLoc(e.target.value),style:{...sI,width:160}},
+          React.createElement("option",{value:""},"All Locations"),locs.map(l=>React.createElement("option",{key:l,value:l},l))),
+        React.createElement("select",{value:filterStatus,onChange:e=>setFilterStatus(e.target.value),style:{...sI,width:140}},
+          React.createElement("option",{value:""},"All Status"),["new","reviewed","pass","maybe","fail"].map(s=>React.createElement("option",{key:s,value:s},s.charAt(0).toUpperCase()+s.slice(1))))
+      ),
+
+      // Stats row
+      React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:10,marginBottom:20}},
+        [{l:"Total",n:interviews.length,c:C.cy},{l:"New",n:interviews.filter(i=>i.status==="new").length,c:C.cy},{l:"Pass",n:interviews.filter(i=>i.status==="pass").length,c:C.gn},{l:"Maybe",n:interviews.filter(i=>i.status==="maybe").length,c:C.yl},{l:"Fail",n:interviews.filter(i=>i.status==="fail").length,c:C.rd}].map((s,i)=>
+          React.createElement("div",{key:i,style:{background:C.sf,border:"1px solid "+C.bd,borderRadius:10,padding:"10px 14px",textAlign:"center"}},
+            React.createElement("div",{style:{fontSize:24,fontWeight:700,color:s.c,fontFamily:"monospace"}},s.n),
+            React.createElement("div",{style:{fontSize:11,color:C.mt,textTransform:"uppercase",letterSpacing:1}},s.l))
+        )
+      ),
+
+      // Table
+      filtered.length===0?
+        React.createElement("div",{style:{textAlign:"center",padding:40,color:C.mt}},interviews.length===0?"No interviews yet. Share the interview link with candidates to get started.":"No interviews match your filters.")
+      :
+        filtered.map(iv=>{
+          const sc=STATUS_COLORS[iv.status]||STATUS_COLORS.new;
+          let oLocs=[];try{oLocs=JSON.parse(iv.open_locations)}catch(e){}
+          let oPos=[];try{oPos=JSON.parse(iv.open_positions)}catch(e){}
+          return React.createElement("div",{key:iv.id,onClick:()=>loadDetail(iv.id),style:{background:C.sf,border:"1px solid "+C.bd,borderRadius:12,padding:"14px 18px",marginBottom:10,cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center",transition:"border-color 0.15s"}},
+            React.createElement("div",{style:{display:"flex",alignItems:"center",gap:14}},
+              React.createElement("div",{style:{width:40,height:40,borderRadius:"50%",background:C.ra,border:"1.5px solid "+C.bd,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:700,color:C.cy}},
+                (iv.first_name||"?").charAt(0)+(iv.last_name||"?").charAt(0)),
+              React.createElement("div",null,
+                React.createElement("div",{style:{fontSize:15,fontWeight:600}},iv.first_name+" "+iv.last_name),
+                React.createElement("div",{style:{fontSize:12,color:C.mt,display:"flex",gap:8,marginTop:2}},
+                  React.createElement("span",null,iv.role),
+                  React.createElement("span",null,"-"),
+                  React.createElement("span",null,iv.location),
+                  oPos.length>0&&React.createElement("span",{style:{color:C.gn}},"+"+oPos.length+" other roles"))
+              )
+            ),
+            React.createElement("div",{style:{display:"flex",alignItems:"center",gap:14}},
+              React.createElement("div",{style:{fontSize:12,color:C.mt,textAlign:"right"}},
+                React.createElement("div",null,fmtDate(iv.created_at)),
+                React.createElement("div",null,fmtDur(iv.duration_secs))),
+              React.createElement("span",{style:{padding:"4px 12px",borderRadius:6,background:sc.bg,color:sc.fg,fontSize:12,fontWeight:600,textTransform:"capitalize",minWidth:70,textAlign:"center"}},iv.status)
+            )
+          )
+        })
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
